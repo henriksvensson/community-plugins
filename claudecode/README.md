@@ -54,12 +54,47 @@ tokens with their cost.
 - **Left-click** the pill opens the usage panel.
 - **Right-click** forces a refresh.
 
-`pill_extras` puts more beside the percentage: the time left in the window
-(`17% · 3h 20m`), the pace against the clock (`↓16` is sixteen points under where the
-window says you should be, `↑16` is sixteen over), both, or neither. It describes
-whichever window the bar metric tracks — the 5-hour one under `both`, the same window
-the ring follows, so the two never disagree. With pace showing, the bare `↑` off-track
-cue steps aside; the number already says it.
+Choose **Quota track** to show allowance remaining on a horizontal track, or
+**Quota ring** to show it in a circle. The fill falls from 100% to 0%
+as you use your allowance. A marker on the track or a thin bar under the ring
+shows the fraction of the window still left before reset. Amber marks
+ahead-of-pace usage or a high warning from Claude. Red marks an exhausted allowance
+or a critical warning from Claude, even with percentages hidden. Hover to see the
+countdown and reset time.
+
+With the **Both** metric, the track stacks the 5-hour window above the weekly
+window. The ring draws the 5-hour window and can show both percentages beside it.
+With **7-day window** or **Both** selected, enter a **Weekly model** name as shown
+in the panel (for example, `Fable`) to use that weekly limit. Leave it blank for the
+plan-wide limit. The bar shows at most two windows and goes unavailable if Claude
+stops reporting the selected model limit. The click panel still lists all windows.
+
+Turn off **Show profile name**, **Show percentages**, **Show time left**, and
+**Show pace** for a graphics-only pill.
+Keep the profile name visible to tell pinned accounts apart on the bar.
+
+Choose **Usage ring** for a ring that fills as you use the allowance. Saved
+**Ring + percentage** widgets use this style with percentages shown by default.
+Saved **Ring only** widgets keep their original display. Noctalia may show the
+saved style as unknown in the settings editor. Select **Usage ring** and turn off
+**Show percentages** to keep the ring-only look with the current settings.
+
+Ring size and thickness appear for both ring styles. The fallback color
+controls appear for **Usage ring**.
+Noctalia's **Show glyph** control under **Content** can hide the icon in the
+**Glyph** style for a text-only pill.
+
+**Show time left** adds the reset countdown (for example, `3h 20m`). **Show pace**
+adds the difference in percentage points (`↓16` is sixteen points under pace and
+`↑16` is sixteen over). Both switches follow the selected window. With the **Both**
+metric, they follow the 5-hour window when available and the weekly window
+otherwise. With pace showing, the glyph and ring styles use the number in place
+of the usual `↑` warning cue.
+
+If you set **Bar extras** in an older version, turn on the corresponding switches
+once per widget. In TOML, replace `pill_extras = "countdown"` with
+`show_time_left = true`, `pill_extras = "pace"` with `show_pace = true`, and
+`pill_extras = "both"` with both settings. Both switches default to off.
 
 You can rebind either button in the bar's gesture settings. The built-in left-click
 handler opens the panel for the profile pinned to that pill.
@@ -75,16 +110,20 @@ from the machine tokens the credentials file actually stores (`team`,
 current names: a `max` account on the `_5x` tier reads "Claude Max" and on the `_20x`
 tier "Claude Ultra", even though the credentials file still stores the old tokens.
 
-The panel opens attached under the pill and carries the full detail: a card for every
-rate window the plan reports, each with a reset countdown, the wall-clock time it lands
-on, and a pacing bar, token consumption for today, this
-week and this month with estimated cost, a Monday-to-Sunday activity chart you can hover
-for a single day's tokens and cost, a per-model breakdown for the current week, all-time
-session and message stats, and a selector for configured profiles and CCS instances found
-in `~/.ccs/instances/*`. A panel opened from a pinned widget stays on that widget's
-account. Refresh, settings and close buttons sit in its header.
+The panel opens attached under the pill. It shows a card for every rate window the
+plan reports, each with the countdown and local reset time. Open it from
+**Quota track** or **Quota ring** and every card shows the allowance remaining in
+that style. A marker on the track or a thin bar beside the ring shows time until
+reset. Older Noctalia versions without the native ring use quota tracks in the
+panel. The panel also shows token consumption and estimated cost for today,
+this week and this month, a daily activity chart with totals on hover,
+a weekly per-model breakdown, and all-time
+session and message stats. The profile selector includes configured profiles and
+CCS instances found in `~/.ccs/instances/*`. A panel opened from a pinned widget
+stays on that widget's account. Refresh, settings and close buttons sit in its
+header.
 
-Open or close it from a terminal with:
+Open or close the original usage view from a terminal with:
 
 ```sh
 noctalia msg panel-toggle jrohland/claudecode:popout
@@ -154,17 +193,17 @@ with the widget.
 | `profile_dirs` | `string_map` | Empty | Map profile names to Claude Code config directories. |
 | `profile` | `string` | Empty | Bar widget profile. Use a name from `profile_dirs` or `default`. |
 | `pill_metric` | `select` | `five_hour` | Which window the pill reports: `five_hour`, `seven_day`, or `both`. On an account with no 5-hour window (verified Ultra), `five_hour` and `both` show the weekly window instead. |
-| `pill_style` | `select` | `glyph_text` | Pill appearance: glyph + percentage, a circular ring, or ring + percentage. |
-| `pill_extras` | `select` | `none` | What rides beside the percentage: `countdown`, `pace`, `both` or `none`. |
-| `show_glyph` | `bool` | `true` | Show the Claude glyph next to the percentage. |
+| `pill_weekly_model` | `string` | Empty | Model name for the weekly slot in `seven_day` or `both`. Leave empty for the plan-wide week. |
+| `pill_style` | `select` | `glyph_text` | Glyph (`glyph_text`), Usage ring (`ring_text`), Quota track (`quota_track`) or Quota ring (`remaining_ring`). |
+| `show_percentage` | `bool` | `true` | Show percentages on the pill. |
+| `show_profile_name` | `bool` | `false` | Show the profile name on the pill. |
+| `show_time_left` | `bool` | `false` | Show the reset countdown on the pill. |
+| `show_pace` | `bool` | `false` | Show the difference in percentage points against pace. |
 | `ring_size` | `int` | `16` | Ring diameter in pixels (10–28). Keep it under the bar height or it clips. |
 | `ring_thickness` | `int` | `3` | Ring stroke width in pixels (1–6). |
 | `ring_color` | `color` | `#89B4FA` | Ring progress color, used only when a palette role does not resolve. |
 | `ring_track_color` | `color` | `#585B70` | Ring background color, same fallback. |
 | `accent` | `color` | `primary` | Desktop widget accent. |
-
-Under `pill_metric = both` the ring tracks the 5-hour window only — the text still
-carries both numbers. Two concentric rings do not read at bar size.
 
 ### Rate windows
 
@@ -173,17 +212,18 @@ exactly the cards it is actually metered on: `Session (5h)`, `Weekly (7d)`, and 
 that scope a week to one model, that model's own row — `Fable (7d)`. A window Anthropic
 adds later appears on its own with no change here.
 
-Each card colors by pace, whether quota is running ahead of the clock. Anthropic also
-labels a window `high` or `critical` when it wants attention, and that outranks the pace
-arithmetic, so a card never reads calm while the vendor is calling it urgent.
+The bar and panel combine the local pace estimate with the `severity` field that
+Claude sometimes reports on a rate window. A `high` or `critical` warning can raise
+the color even when local pace is under the limit. The percentage still comes from
+reported usage.
 
 ## How it differs from the DMS version
 
-- Noctalia's `ui.*` has no arc primitive, so `ring.luau` generates an SVG and hands it to
-  `barWidget.setImage`; the image loader rasterizes it through librsvg.
+- Quota ring uses Noctalia's native ring and a separate reset bar. The bar falls
+  back to an SVG with a reset marker on versions without the native ring.
 - An SVG needs literal hex, so `ring.luau` resolves each palette role with
   `noctalia.getColor` against the active theme, whatever its source.
-- Inside the panel and the desktop widget, progress is still linear (`ui.progress`).
+- The desktop widget uses linear progress bars (`ui.progress`).
 - The panel is a fixed 380×640 and scrolls; the DMS popout auto-sizes.
 
 ## Token counting
@@ -216,6 +256,8 @@ What this plugin touches, so nothing is a surprise:
   model-price table to cost the tokens; Frankfurter (ECB rates) for USD to EUR. All over
   HTTPS, on the refresh interval.
 - **Spawns** `get-claude-usage` through `bash`.
+- **Writes** the ring styles' small SVG images in the plugin data directory. Each
+  account and window has its own image path.
 - **Writes** small caches next to Claude Code's own files: `~/.claude/pricing-cache.json`
   (refreshed daily), `~/.claude/usage-cache*.json` (the last usage response), and
   `~/.claude/usage-cache*-refresh.json` (a remembered refresh failure). When the access
@@ -242,6 +284,8 @@ noctalia msg plugins enable jrohland/claudecode
 
 Run the data-engine tests with `bash tests/test-get-claude-usage.sh`. They mock `curl`,
 so they need no network and no credentials.
+Run `bash tests/test-widget.sh` with the Luau CLI installed to test the widget's
+model selection, warnings, and sign-out transition with a mocked Noctalia runtime.
 
 ## AI assistance
 
